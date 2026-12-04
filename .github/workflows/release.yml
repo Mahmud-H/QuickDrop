@@ -1,7 +1,9 @@
 name: Release
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["dist/**"]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -13,5 +15,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/QuickDrop.exe dist/QuickDrop.apk \
-            --title "QuickDrop $GITHUB_REF_NAME" --notes-file .github/release-notes.md
+          V=$(cat dist/VERSION)
+          if gh release view "$V" >/dev/null 2>&1; then
+            gh release upload "$V" dist/QuickDrop.exe dist/QuickDrop.apk --clobber
+          else
+            gh release create "$V" dist/QuickDrop.exe dist/QuickDrop.apk \
+              --target "$GITHUB_SHA" --title "QuickDrop $V" --notes-file .github/release-notes.md
+          fi

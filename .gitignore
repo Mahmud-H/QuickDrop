@@ -1,6 +1,4 @@
 *.keystore
 *.jks
 build/
-*.exe
-*.apk
 *.syso
